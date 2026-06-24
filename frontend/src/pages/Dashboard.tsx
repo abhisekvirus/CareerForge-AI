@@ -556,22 +556,134 @@ const SkillRoadmap = () => {
   );
 };
 
-const CodingPractice = () => {
-  const [code, setCode] = useState(`def twoSum(nums, target):
+const CODING_QUESTIONS = [
+  {
+    title: "Two Sum",
+    difficulty: "Easy",
+    description: "Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.",
+    exampleInput: "nums = [2,7,11,15], target = 9",
+    exampleOutput: "[0,1]",
+    startingCode: `def twoSum(nums, target):
     # Write your solution here
-    print("Abhisek Maharana")
-    pass
+    pass`,
+    testCode: `
+# Hidden Assertions
+try:
+    assert twoSum([2,7,11,15], 9) == [0,1]
+    assert twoSum([3,2,4], 6) == [1,2]
+    print("__TESTS_PASSED__")
+except AssertionError:
+    print("Test failed! Try again.")
+`
+  },
+  {
+    title: "FizzBuzz",
+    difficulty: "Easy",
+    description: "Return a list of strings from 1 to `n` where multiples of 3 are 'Fizz', multiples of 5 are 'Buzz', and multiples of both are 'FizzBuzz'.",
+    exampleInput: "n = 5",
+    exampleOutput: "['1', '2', 'Fizz', '4', 'Buzz']",
+    startingCode: `def fizzBuzz(n):
+    # Write your solution here
+    pass`,
+    testCode: `
+try:
+    assert fizzBuzz(5) == ['1', '2', 'Fizz', '4', 'Buzz']
+    assert fizzBuzz(3) == ['1', '2', 'Fizz']
+    print("__TESTS_PASSED__")
+except AssertionError:
+    print("Test failed! Try again.")
+`
+  },
+  {
+    title: "Reverse String",
+    difficulty: "Easy",
+    description: "Write a function that reverses a string. The input string is given as an array of characters `s`.",
+    exampleInput: "s = ['h','e','l','l','o']",
+    exampleOutput: "['o','l','l','e','h']",
+    startingCode: `def reverseString(s):
+    # Write your solution here
+    pass`,
+    testCode: `
+try:
+    assert reverseString(['h','e','l','l','o']) == ['o','l','l','e','h']
+    print("__TESTS_PASSED__")
+except AssertionError:
+    print("Test failed! Try again.")
+`
+  },
+  {
+    title: "Find Maximum",
+    difficulty: "Easy",
+    description: "Given an array of numbers, return the maximum value. Do not use the built-in max() function.",
+    exampleInput: "arr = [1, 5, 2, 9, 3]",
+    exampleOutput: "9",
+    startingCode: `def findMax(arr):
+    # Write your solution here
+    pass`,
+    testCode: `
+try:
+    assert findMax([1, 5, 2, 9, 3]) == 9
+    assert findMax([-10, -5, -2]) == -2
+    print("__TESTS_PASSED__")
+except AssertionError:
+    print("Test failed! Try again.")
+`
+  },
+  {
+    title: "Palindrome Check",
+    difficulty: "Easy",
+    description: "Given a string `s`, return `True` if it is a palindrome, and `False` otherwise.",
+    exampleInput: "s = 'racecar'",
+    exampleOutput: "True",
+    startingCode: `def isPalindrome(s):
+    # Write your solution here
+    pass`,
+    testCode: `
+try:
+    assert isPalindrome('racecar') == True
+    assert isPalindrome('hello') == False
+    print("__TESTS_PASSED__")
+except AssertionError:
+    print("Test failed! Try again.")
+`
+  }
+];
 
-print(twoSum([2, 7, 11, 15], 9))`);
+const CodingPractice = () => {
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const question = CODING_QUESTIONS[currentIdx];
+
+  const [code, setCode] = useState(question.startingCode);
   const [output, setOutput] = useState('');
   const [running, setRunning] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const handleRun = async () => {
     setRunning(true);
+    setSuccess(false);
     setOutput('Running...');
+    
+    // Inject hidden tests
+    const fullCode = code + "\n\n" + question.testCode;
+
     try {
-      const res = await axios.post('http://localhost:8000/api/execute-code', { code });
-      setOutput(res.data.output || 'Code executed successfully with no output.');
+      const res = await axios.post('http://localhost:8000/api/execute-code', { code: fullCode });
+      const rawOutput = res.data.output || '';
+      
+      if (rawOutput.includes('__TESTS_PASSED__')) {
+        setOutput("All tests passed! Correct!");
+        setSuccess(true);
+        // Auto advance after 2 seconds
+        setTimeout(() => {
+          const nextIdx = (currentIdx + 1) % CODING_QUESTIONS.length;
+          setCurrentIdx(nextIdx);
+          setCode(CODING_QUESTIONS[nextIdx].startingCode);
+          setOutput('');
+          setSuccess(false);
+        }, 2000);
+      } else {
+        setOutput(rawOutput.replace('__TESTS_PASSED__', ''));
+      }
     } catch (err) {
       console.error(err);
       setOutput('Error executing code. Ensure AI service is running.');
@@ -588,25 +700,32 @@ print(twoSum([2, 7, 11, 15], 9))`);
           {running ? 'Executing...' : 'Run Code'}
         </button>
       </div>
+      
+      {success && (
+        <div className="bg-emerald-500/20 border border-emerald-500 text-emerald-400 p-4 rounded-xl flex items-center justify-center font-bold animate-pulse shadow-[0_0_20px_rgba(16,185,129,0.3)] shrink-0">
+          🎉 Correct! Advancing to the next question...
+        </div>
+      )}
+
       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 h-full min-h-[600px]">
         {/* Problem Statement */}
         <div className="card-3d p-8 flex flex-col relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 blur-3xl rounded-full"></div>
           <div className="flex-1 overflow-y-auto z-10 pr-2">
-            <span className="text-xs font-bold px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30 uppercase tracking-wider">Easy</span>
-            <h3 className="text-3xl font-black mt-6 mb-4">Two Sum</h3>
+            <span className="text-xs font-bold px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30 uppercase tracking-wider">{question.difficulty}</span>
+            <h3 className="text-3xl font-black mt-6 mb-4">{question.title}</h3>
             <p className="text-slate-300 text-base leading-relaxed mb-6">
-              Given an array of integers <code className="bg-slate-900 px-2 py-1 rounded-md text-indigo-300 border border-slate-700 font-mono">nums</code> and an integer <code className="bg-slate-900 px-2 py-1 rounded-md text-indigo-300 border border-slate-700 font-mono">target</code>, return indices of the two numbers such that they add up to <code className="bg-slate-900 px-2 py-1 rounded-md text-indigo-300 border border-slate-700 font-mono">target</code>.
+              {question.description.split('\`').map((part, i) => i % 2 === 1 ? <code key={i} className="bg-slate-900 px-2 py-1 rounded-md text-indigo-300 border border-slate-700 font-mono">{part}</code> : part)}
             </p>
             <div className="hole-3d p-6 rounded-xl font-mono text-slate-300">
-              <span className="text-indigo-400 font-bold mb-2 block">Example 1:</span>
-              Input: nums = [2,7,11,15], target = 9<br/>
-              Output: [0,1]
+              <span className="text-indigo-400 font-bold mb-2 block">Example:</span>
+              Input: {question.exampleInput}<br/>
+              Output: {question.exampleOutput}
             </div>
           </div>
           <div className="mt-6 z-10">
             <h4 className="text-sm font-bold text-slate-400 mb-3 uppercase tracking-wider">Console Output</h4>
-            <div className="hole-3d p-6 font-mono text-sm min-h-[120px] text-emerald-400 whitespace-pre-wrap">
+            <div className={`hole-3d p-6 font-mono text-sm min-h-[120px] whitespace-pre-wrap ${success ? 'text-emerald-400 font-bold' : 'text-emerald-400'}`}>
               {output || 'Run your code to see output here...'}
             </div>
           </div>
@@ -633,12 +752,9 @@ print(twoSum([2, 7, 11, 15], 9))`);
             <button 
               onClick={handleRun}
               disabled={running}
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-50 btn-3d"
             >
               {running ? 'Executing...' : 'Run Code'}
-            </button>
-            <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-sm font-medium rounded-lg transition-colors">
-              Submit
             </button>
           </div>
         </div>
