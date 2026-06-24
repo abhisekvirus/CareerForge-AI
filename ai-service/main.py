@@ -99,5 +99,32 @@ def evaluate_speech():
         "reply": reply
     })
 
+@app.route('/api/mock-interview/chat', methods=['POST'])
+def mock_interview_chat():
+    data = request.json
+    role = data.get('role', 'Software Engineer')
+    message = data.get('message', '').lower()
+    
+    # Mock responses
+    if len(message) < 10:
+        reply = "Could you elaborate a bit more on that?"
+    elif 'experience' in message or 'worked' in message:
+        reply = f"That's interesting experience for a {role}. Can you tell me about a specific challenge you faced?"
+    elif 'python' in message or 'react' in message or 'java' in message:
+        reply = "Great technical stack. How do you handle performance bottlenecks in those technologies?"
+    else:
+        replies = [
+            "I see. How does that approach scale?",
+            "Can you explain the trade-offs of that decision?",
+            "Interesting. What would you do differently next time?",
+            "How did you measure the success of that?"
+        ]
+        reply = random.choice(replies)
+        
+    import time
+    time.sleep(1) # Simulate AI thinking time
+    
+    return jsonify({"reply": reply})
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8000)

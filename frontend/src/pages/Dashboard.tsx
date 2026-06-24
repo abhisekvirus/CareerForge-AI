@@ -47,81 +47,61 @@ const DashboardLayout = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 flex font-sans text-slate-50">
-      {/* Sidebar Mobile */}
-      <div className={`fixed inset-0 z-40 lg:hidden ${sidebarOpen ? 'block' : 'hidden'}`}>
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm" onClick={() => setSidebarOpen(false)}></div>
-        <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 p-4">
-          <div className="flex justify-between items-center mb-8">
-            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-cyan-400">CareerForge AI</span>
-            <button onClick={() => setSidebarOpen(false)}><X className="w-6 h-6 text-slate-400" /></button>
+    <div className="min-h-screen bg-slate-900 flex flex-col font-sans text-slate-50 relative overflow-hidden">
+      
+      {/* Floating 3D Navigation Dock */}
+      <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-5xl dock-3d px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-cyan-500 flex items-center justify-center shadow-[0_0_15px_rgba(99,102,241,0.5)] border border-indigo-400/50">
+            <LayoutDashboard className="w-5 h-5 text-white" />
           </div>
-          <nav className="space-y-2">
-            {navItems.map((item) => (
-              <Link key={item.name} to={item.path} onClick={() => setSidebarOpen(false)} className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname === item.path ? 'bg-indigo-600/10 text-indigo-400' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}>
-                <item.icon className="w-5 h-5" />
-                <span className="font-medium">{item.name}</span>
-              </Link>
-            ))}
-          </nav>
+          <span className="text-xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 hidden sm:block">
+            CareerForge 3D
+          </span>
         </div>
-      </div>
 
-      {/* Sidebar Desktop */}
-      <div className="hidden lg:flex flex-col w-64 bg-slate-900 border-r border-slate-800 fixed h-full">
-        <div className="p-6">
-          <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-cyan-400">CareerForge AI</span>
-        </div>
-        <nav className="flex-1 px-4 space-y-2 overflow-y-auto">
-          {navItems.map((item) => (
-            <Link key={item.name} to={item.path} className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${location.pathname === item.path ? 'bg-indigo-600/10 text-indigo-400' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}>
-              <item.icon className="w-5 h-5" />
-              <span className="font-medium">{item.name}</span>
-            </Link>
-          ))}
+        <nav className="flex items-center gap-1 sm:gap-2">
+          {navItems.map((item) => {
+            const isActive = location.pathname === item.path;
+            return (
+              <Link 
+                key={item.name} 
+                to={item.path} 
+                className={`relative p-3 rounded-xl transition-all duration-300 group ${isActive ? 'bg-indigo-500/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]' : 'hover:bg-slate-700/50'}`}
+                title={item.name}
+              >
+                <item.icon className={`w-5 h-5 transition-colors ${isActive ? 'text-indigo-400' : 'text-slate-400 group-hover:text-slate-200'}`} />
+                {isActive && (
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-indigo-400 rounded-full shadow-[0_0_8px_rgba(129,140,248,0.8)]"></span>
+                )}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="p-4 border-t border-slate-800">
-          <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
-            <LogOut className="w-5 h-5" />
-            <span className="font-medium">Sign Out</span>
+
+        <div className="flex items-center gap-4 border-l border-slate-700/50 pl-4">
+          <button className="relative p-2 rounded-xl hover:bg-slate-700/50 transition-colors">
+            <Bell className="w-5 h-5 text-slate-400" />
+            <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full shadow-[0_0_8px_rgba(244,63,94,0.8)]"></span>
+          </button>
+          <Link to="/" className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700/50 flex items-center justify-center text-slate-400 hover:text-white transition-colors btn-3d">
+            <LogOut className="w-4 h-4" />
           </Link>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
-        {/* Header */}
-        <header className="h-16 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 lg:px-8 shrink-0">
-          <button className="lg:hidden text-slate-400 hover:text-slate-200" onClick={() => setSidebarOpen(true)}>
-            <Menu className="w-6 h-6" />
-          </button>
-          <div className="hidden lg:block">
-            <h1 className="text-xl font-semibold">Dashboard Overview</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <button className="text-slate-400 hover:text-slate-200 relative">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-0 right-0 w-2 h-2 bg-indigo-500 rounded-full"></span>
-            </button>
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-cyan-500 flex items-center justify-center text-sm font-bold text-white cursor-pointer">
-              JD
-            </div>
-          </div>
-        </header>
-
-        {/* Scrollable Main Area */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-8">
-          <Routes>
-            <Route path="/" element={<Overview />} />
-            <Route path="/resume" element={<ResumeAnalyzer />} />
-            <Route path="/interview" element={<MockInterviews />} />
-            <Route path="/roadmap" element={<SkillRoadmap />} />
-            <Route path="/coding" element={<CodingPractice />} />
-            <Route path="/spoken-english" element={<SpokenEnglish />} />
-            <Route path="*" element={<div className="text-center mt-20 text-slate-400">Feature coming soon!</div>} />
-          </Routes>
-        </main>
-      </div>
+      {/* Main Content Area */}
+      <main className="flex-1 mt-32 mb-12 px-4 sm:px-6 lg:px-8 w-full max-w-7xl mx-auto">
+        <Routes>
+          <Route path="/" element={<Overview />} />
+          <Route path="/resume" element={<ResumeAnalyzer />} />
+          <Route path="/interview" element={<MockInterviews />} />
+          <Route path="/roadmap" element={<SkillRoadmap />} />
+          <Route path="/coding" element={<CodingPractice />} />
+          <Route path="/spoken-english" element={<SpokenEnglish />} />
+          <Route path="*" element={<div className="text-center mt-32 text-slate-400">Feature coming soon!</div>} />
+        </Routes>
+      </main>
     </div>
   );
 };
@@ -132,14 +112,14 @@ const Overview = () => {
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl relative overflow-hidden group">
+        <div className="card-3d p-6 relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
           <div className="flex justify-between items-start">
             <div>
               <p className="text-sm font-medium text-slate-400 mb-1">Current ATS Score</p>
               <h3 className="text-3xl font-bold text-white">85<span className="text-lg text-slate-500">/100</span></h3>
             </div>
-            <div className="p-3 bg-indigo-500/10 rounded-lg text-indigo-400">
+            <div className="p-3 bg-indigo-500/10 rounded-lg text-indigo-400 btn-3d hover:translate-y-1 hover:shadow-none">
               <FileText className="w-6 h-6" />
             </div>
           </div>
@@ -148,14 +128,14 @@ const Overview = () => {
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl relative overflow-hidden group">
+        <div className="card-3d p-6 relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
           <div className="flex justify-between items-start">
             <div>
               <p className="text-sm font-medium text-slate-400 mb-1">Interviews Practiced</p>
               <h3 className="text-3xl font-bold text-white">4</h3>
             </div>
-            <div className="p-3 bg-cyan-500/10 rounded-lg text-cyan-400">
+            <div className="p-3 bg-cyan-500/10 rounded-lg text-cyan-400 btn-3d hover:translate-y-1 hover:shadow-none">
               <MessageSquare className="w-6 h-6" />
             </div>
           </div>
@@ -164,14 +144,14 @@ const Overview = () => {
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl relative overflow-hidden group">
+        <div className="card-3d p-6 relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
           <div className="flex justify-between items-start">
             <div>
               <p className="text-sm font-medium text-slate-400 mb-1">Problems Solved</p>
               <h3 className="text-3xl font-bold text-white">28</h3>
             </div>
-            <div className="p-3 bg-purple-500/10 rounded-lg text-purple-400">
+            <div className="p-3 bg-purple-500/10 rounded-lg text-purple-400 btn-3d hover:translate-y-1 hover:shadow-none">
               <Code className="w-6 h-6" />
             </div>
           </div>
@@ -182,7 +162,7 @@ const Overview = () => {
       </div>
 
       {/* Chart Section */}
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl">
+      <div className="card-3d p-6">
         <h3 className="text-lg font-bold text-slate-200 mb-6">Placement Readiness Progress</h3>
         <div className="h-[300px] w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -236,7 +216,8 @@ const ResumeAnalyzer = () => {
       <h2 className="text-2xl font-bold">Resume ATS Analyzer</h2>
       
       {!result && (
-        <label className="border-2 border-dashed border-slate-700 bg-slate-900 rounded-2xl p-12 text-center flex flex-col items-center justify-center cursor-pointer hover:border-indigo-500 hover:bg-slate-800 transition-all group block">
+        <label className="hole-3d p-12 text-center flex flex-col items-center justify-center cursor-pointer hover:border-indigo-500/50 hover:bg-slate-900/50 transition-all group block relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-500/5 via-slate-950 to-slate-950"></div>
           <input 
             type="file" 
             className="hidden" 
@@ -245,19 +226,21 @@ const ResumeAnalyzer = () => {
             disabled={analyzing}
           />
           {analyzing ? (
-            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500 mb-4"></div>
+            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500 mb-4 relative z-10"></div>
           ) : (
-            <FileText className="w-16 h-16 text-slate-500 mb-4 group-hover:text-indigo-400 transition-colors" />
+            <div className="bg-slate-800 p-4 rounded-full mb-4 shadow-[0_10px_20px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)] relative z-10 group-hover:-translate-y-2 transition-transform duration-300">
+              <FileText className="w-10 h-10 text-indigo-400" />
+            </div>
           )}
           
-          <h3 className="text-xl font-medium mb-2">
+          <h3 className="text-xl font-medium mb-2 relative z-10 text-slate-200">
             {analyzing ? "AI is extracting and analyzing text..." : "Drag & Drop or Click to upload resume"}
           </h3>
-          <p className="text-slate-400 text-sm mb-6">
-            {analyzing ? "This may take a few seconds depending on file size" : "PDF, DOCX up to 10MB (Real file upload!)"}
+          <p className="text-slate-400 text-sm mb-8 relative z-10">
+            {analyzing ? "This may take a few seconds depending on file size" : "PDF, DOCX up to 10MB"}
           </p>
           {!analyzing && (
-            <span className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-sm font-medium transition-colors text-white">
+            <span className="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-sm transition-colors text-white btn-3d relative z-10">
               Browse Files
             </span>
           )}
@@ -265,7 +248,7 @@ const ResumeAnalyzer = () => {
       )}
 
       {result && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="card-3d p-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="flex items-center justify-between border-b border-slate-800 pb-6">
             <div>
               <h3 className="text-2xl font-bold text-white">Analysis Complete</h3>
@@ -318,20 +301,103 @@ const ResumeAnalyzer = () => {
 };
 
 const MockInterviews = () => {
+  const [activeRole, setActiveRole] = useState<string | null>(null);
+  const [messages, setMessages] = useState<{role: 'ai'|'user', text: string}[]>([]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const startInterview = (role: string) => {
+    setActiveRole(role);
+    setMessages([{ role: 'ai', text: `Hello! I will be your interviewer for the ${role} position today. Are you ready to begin?` }]);
+  };
+
+  const sendMessage = async () => {
+    if (!input.trim()) return;
+    
+    const userMessage = input;
+    setMessages(prev => [...prev, { role: 'user', text: userMessage }]);
+    setInput('');
+    setLoading(true);
+
+    try {
+      const res = await axios.post('http://localhost:8000/api/mock-interview/chat', { 
+        role: activeRole,
+        message: userMessage,
+        history: messages
+      });
+      setMessages(prev => [...prev, { role: 'ai', text: res.data.reply }]);
+    } catch (err) {
+      console.error(err);
+      setMessages(prev => [...prev, { role: 'ai', text: "Error connecting to AI service." }]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (activeRole) {
+    return (
+      <div className="max-w-4xl mx-auto flex flex-col h-[700px] card-3d overflow-hidden">
+        <div className="p-4 border-b border-slate-700/50 flex justify-between items-center bg-slate-800/80 backdrop-blur-md">
+          <div>
+            <h2 className="text-xl font-bold">{activeRole} Interview</h2>
+            <p className="text-xs text-emerald-400">AI Interviewer is online</p>
+          </div>
+          <button onClick={() => setActiveRole(null)} className="px-4 py-2 bg-rose-500 hover:bg-rose-400 text-white rounded-lg text-sm btn-3d">End Interview</button>
+        </div>
+        
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 hole-3d m-4 rounded-2xl bg-slate-900">
+          {messages.map((msg, i) => (
+            <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div className={`max-w-[80%] p-4 rounded-2xl shadow-[0_5px_15px_rgba(0,0,0,0.3)] ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-sm' : 'bg-slate-800 text-slate-200 border border-slate-700 rounded-tl-sm'}`}>
+                {msg.text}
+              </div>
+            </div>
+          ))}
+          {loading && (
+            <div className="flex justify-start">
+              <div className="bg-slate-800 p-4 rounded-2xl rounded-tl-sm text-slate-400 flex gap-2 shadow-[0_5px_15px_rgba(0,0,0,0.3)] border border-slate-700">
+                <span className="animate-bounce">.</span><span className="animate-bounce delay-100">.</span><span className="animate-bounce delay-200">.</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="p-4 border-t border-slate-700/50 bg-slate-800/80 backdrop-blur-md flex gap-4">
+          <input 
+            type="text" 
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+            placeholder="Type your answer here..."
+            className="flex-1 hole-3d bg-slate-900 border-none px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button 
+            onClick={sendMessage}
+            disabled={loading || !input.trim()}
+            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-xl transition-colors btn-3d"
+          >
+            Send
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">AI Mock Interviews</h2>
-        <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-sm font-medium">Start New Interview</button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {['Software Engineer (Backend)', 'Frontend Developer', 'Data Analyst'].map(role => (
-          <div key={role} className="bg-slate-900 border border-slate-800 p-6 rounded-xl hover:border-slate-700 cursor-pointer">
-            <h3 className="font-bold text-lg mb-2">{role}</h3>
-            <p className="text-sm text-slate-400 mb-4">Standard 45-min technical and behavioral interview.</p>
+          <div key={role} onClick={() => startInterview(role)} className="card-3d p-6 cursor-pointer group">
+            <div className="w-12 h-12 bg-indigo-500/20 rounded-xl flex items-center justify-center mb-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
+              <MessageSquare className="w-6 h-6 text-indigo-400 group-hover:scale-110 transition-transform" />
+            </div>
+            <h3 className="font-bold text-lg mb-2 group-hover:text-indigo-400 transition-colors">{role}</h3>
+            <p className="text-sm text-slate-400 mb-6">Standard 45-min technical and behavioral interview.</p>
             <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>Last practiced: 2 days ago</span>
-              <span className="text-indigo-400 font-medium">Avg Score: 8/10</span>
+              <span className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold w-full text-center btn-3d">Click to Start</span>
             </div>
           </div>
         ))}
@@ -413,18 +479,19 @@ const SpokenEnglish = () => {
       <h2 className="text-2xl font-bold">Spoken English Practice</h2>
       <p className="text-slate-400">The AI Agent will listen to your answer and rate your spoken English out of 10.</p>
       
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 flex flex-col items-center">
+      <div className="card-3d p-8 flex flex-col items-center relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
         
-        <div className="mb-8 text-center max-w-lg">
-          <h3 className="text-lg font-bold text-indigo-400 mb-2">Question:</h3>
-          <p className="text-xl text-slate-200">"Tell me about a time you overcame a difficult technical challenge."</p>
+        <div className="mb-8 text-center max-w-lg relative z-10">
+          <h3 className="text-lg font-bold text-indigo-400 mb-2 uppercase tracking-wider text-sm">Question</h3>
+          <p className="text-2xl text-white font-medium">"Tell me about a time you overcame a difficult technical challenge."</p>
         </div>
 
         <button 
           onClick={toggleListen}
-          className={`w-32 h-32 rounded-full flex items-center justify-center transition-all ${isListening ? 'bg-rose-500/20 text-rose-500 border-2 border-rose-500 animate-pulse' : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border-2 border-transparent'}`}
+          className={`w-40 h-40 rounded-full flex items-center justify-center transition-all duration-300 relative z-10 ${isListening ? 'bg-rose-500 shadow-[0_0_40px_rgba(244,63,94,0.6),inset_0_-5px_15px_rgba(0,0,0,0.4)] scale-105 animate-pulse' : 'bg-slate-800 shadow-[0_15px_30px_rgba(0,0,0,0.5),inset_0_-5px_10px_rgba(0,0,0,0.6),inset_0_2px_2px_rgba(255,255,255,0.1)] hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(0,0,0,0.6),inset_0_-5px_10px_rgba(0,0,0,0.6),inset_0_2px_2px_rgba(255,255,255,0.1)] active:translate-y-2 active:shadow-[0_5px_10px_rgba(0,0,0,0.5),inset_0_5px_10px_rgba(0,0,0,0.6)]'}`}
         >
-          <Mic className={`w-12 h-12 ${isListening ? 'animate-bounce' : ''}`} />
+          <Mic className={`w-16 h-16 ${isListening ? 'text-white' : 'text-slate-400'}`} />
         </button>
         <p className="mt-4 text-sm font-medium text-slate-400">
           {isListening ? "Listening... Speak now!" : "Click the mic to answer"}
@@ -465,20 +532,22 @@ const SkillRoadmap = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <h2 className="text-2xl font-bold">Your Custom Roadmap</h2>
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-        <div className="relative border-l-2 border-indigo-600/30 ml-3 md:ml-6 space-y-8 py-4">
+      <div className="card-3d p-8">
+        <div className="relative border-l-4 border-indigo-900/50 ml-3 md:ml-6 space-y-12 py-4">
           {[
             { title: "Week 1: Advanced React Patterns", status: "completed", desc: "Custom hooks, context API, performance optimization." },
             { title: "Week 2: Backend Node.js & Express", status: "current", desc: "RESTful APIs, middleware, authentication with JWT." },
             { title: "Week 3: Database & ORM (PostgreSQL)", status: "upcoming", desc: "Relational modeling, migrations, query optimization." }
           ].map((item, i) => (
-            <div key={i} className="relative pl-8">
-              <div className={`absolute -left-[21px] top-1 w-10 h-10 rounded-full flex items-center justify-center border-4 border-slate-950 ${item.status === 'completed' ? 'bg-emerald-500' : item.status === 'current' ? 'bg-indigo-500' : 'bg-slate-700'}`}>
-                {item.status === 'completed' && <span className="text-white text-xs">✓</span>}
-                {item.status === 'current' && <div className="w-2 h-2 bg-white rounded-full"></div>}
+            <div key={i} className="relative pl-10 group">
+              <div className={`absolute -left-[24px] top-1 w-12 h-12 rounded-full flex items-center justify-center shadow-[0_5px_15px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.2)] border-4 border-slate-800 z-10 transition-transform group-hover:scale-110 ${item.status === 'completed' ? 'bg-emerald-500' : item.status === 'current' ? 'bg-indigo-500' : 'bg-slate-800 hole-3d border-none'}`}>
+                {item.status === 'completed' && <span className="text-white text-lg font-bold">✓</span>}
+                {item.status === 'current' && <div className="w-4 h-4 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.8)]"></div>}
               </div>
-              <h3 className={`font-bold text-lg ${item.status === 'upcoming' ? 'text-slate-400' : 'text-slate-200'}`}>{item.title}</h3>
-              <p className="text-slate-400 text-sm mt-1">{item.desc}</p>
+              <div className={`p-6 rounded-2xl transition-all ${item.status === 'upcoming' ? 'opacity-50' : 'bg-slate-800/50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] border border-slate-700/50'}`}>
+                <h3 className={`font-bold text-xl ${item.status === 'upcoming' ? 'text-slate-400' : 'text-slate-100'}`}>{item.title}</h3>
+                <p className="text-slate-400 mt-2">{item.desc}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -512,32 +581,39 @@ print(twoSum([2, 7, 11, 15], 9))`);
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 h-full flex flex-col pb-10">
-      <h2 className="text-2xl font-bold shrink-0">Coding Assessment Environment</h2>
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 h-full min-h-[600px]">
+    <div className="max-w-5xl mx-auto space-y-6 h-[calc(100vh-140px)] flex flex-col pb-6">
+      <div className="flex justify-between items-center shrink-0">
+        <h2 className="text-2xl font-bold">Coding Assessment</h2>
+        <button className="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-sm font-bold text-white btn-3d" onClick={handleRun} disabled={running}>
+          {running ? 'Executing...' : 'Run Code'}
+        </button>
+      </div>
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 h-full min-h-[600px]">
         {/* Problem Statement */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col">
-          <div className="flex-1 overflow-y-auto">
-            <span className="text-xs font-bold px-2 py-1 bg-emerald-500/10 text-emerald-400 rounded uppercase">Easy</span>
-            <h3 className="text-xl font-bold mt-4 mb-2">Two Sum</h3>
-            <p className="text-slate-300 text-sm leading-relaxed mb-4">
-              Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.
+        <div className="card-3d p-8 flex flex-col relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 blur-3xl rounded-full"></div>
+          <div className="flex-1 overflow-y-auto z-10 pr-2">
+            <span className="text-xs font-bold px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30 uppercase tracking-wider">Easy</span>
+            <h3 className="text-3xl font-black mt-6 mb-4">Two Sum</h3>
+            <p className="text-slate-300 text-base leading-relaxed mb-6">
+              Given an array of integers <code className="bg-slate-900 px-2 py-1 rounded-md text-indigo-300 border border-slate-700 font-mono">nums</code> and an integer <code className="bg-slate-900 px-2 py-1 rounded-md text-indigo-300 border border-slate-700 font-mono">target</code>, return indices of the two numbers such that they add up to <code className="bg-slate-900 px-2 py-1 rounded-md text-indigo-300 border border-slate-700 font-mono">target</code>.
             </p>
-            <div className="bg-slate-950 p-4 rounded-lg text-sm font-mono text-slate-300">
+            <div className="hole-3d p-6 rounded-xl font-mono text-slate-300">
+              <span className="text-indigo-400 font-bold mb-2 block">Example 1:</span>
               Input: nums = [2,7,11,15], target = 9<br/>
               Output: [0,1]
             </div>
           </div>
-          <div className="mt-4 pt-4 border-t border-slate-800">
-            <h4 className="text-sm font-bold text-slate-400 mb-2 uppercase">Console Output</h4>
-            <div className="bg-slate-950 p-4 rounded-lg font-mono text-sm min-h-[120px] text-emerald-400 whitespace-pre-wrap">
+          <div className="mt-6 z-10">
+            <h4 className="text-sm font-bold text-slate-400 mb-3 uppercase tracking-wider">Console Output</h4>
+            <div className="hole-3d p-6 font-mono text-sm min-h-[120px] text-emerald-400 whitespace-pre-wrap">
               {output || 'Run your code to see output here...'}
             </div>
           </div>
         </div>
         
         {/* Monaco Code Editor */}
-        <div className="bg-[#1e1e1e] border border-slate-800 rounded-xl flex flex-col overflow-hidden">
+        <div className="card-3d flex flex-col overflow-hidden p-2 bg-[#1e1e1e]">
           <div className="border-b border-slate-800 bg-slate-900 p-3 flex gap-2 shrink-0">
             <span className="text-sm text-slate-400 px-3 py-1 bg-slate-800 rounded flex items-center gap-2">
               <Code className="w-4 h-4" /> main.py
