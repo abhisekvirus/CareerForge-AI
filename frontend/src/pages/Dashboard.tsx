@@ -199,7 +199,8 @@ const ResumeAnalyzer = () => {
 
     try {
       // Hit the actual local Flask AI service with multipart/form-data
-      const res = await axios.post('http://localhost:8000/api/analyze-resume', formData, {
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const res = await axios.post(`${API_URL}/api/analyze-resume`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       setResult(res.data);
@@ -320,7 +321,8 @@ const MockInterviews = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:8000/api/mock-interview/chat', { 
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const res = await axios.post(`${API_URL}/api/mock-interview/chat`, { 
         role: activeRole,
         message: userMessage,
         history: messages
@@ -458,7 +460,8 @@ const SpokenEnglish = () => {
   const evaluateSpeech = async (text: string) => {
     setEvaluating(true);
     try {
-      const res = await axios.post('http://localhost:8000/api/evaluate-speech', { text });
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const res = await axios.post(`${API_URL}/api/evaluate-speech`, { text });
       setScore(res.data.score);
       setAiReply(res.data.reply);
       
@@ -667,7 +670,8 @@ const CodingPractice = () => {
     const fullCode = code + "\n\n" + question.testCode;
 
     try {
-      const res = await axios.post('http://localhost:8000/api/execute-code', { code: fullCode });
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const res = await axios.post(`${API_URL}/api/execute-code`, { code: fullCode });
       const rawOutput = res.data.output || '';
       
       if (rawOutput.includes('__TESTS_PASSED__')) {
